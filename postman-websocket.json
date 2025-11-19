@@ -1,0 +1,99 @@
+{
+	"info": {
+		"_postman_id": "eterna-lab-websocket-collection",
+		"name": "Eterna Lab - WebSocket API",
+		"description": "WebSocket API collection for Eterna Lab Order Execution Engine. This collection contains WebSocket endpoints for real-time order status updates.\n\n**IMPORTANT:** Postman's collection JSON format doesn't fully support WebSocket protocol. To use these endpoints:\n1. Import this collection into Postman\n2. Manually convert the requests to WebSocket requests in Postman UI\n3. Or use the WebSocket URL directly: `ws://localhost:3000/api/orders/execute?orderId=<orderId>`\n\n**Usage:**\n1. First, execute an order using the REST API collection to get an `orderId`\n2. Use that `orderId` to connect via WebSocket and receive real-time updates\n3. Order statuses progress: pending → routing → building → submitted → confirmed/failed",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+		"_exporter_id": "eterna-lab"
+	},
+	"item": [
+		{
+			"name": "Subscribe to Order Updates",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseWsUrl}}/api/orders/execute?orderId={{orderId}}",
+					"protocol": "ws",
+					"host": [
+						"{{baseWsUrl}}"
+					],
+					"path": [
+						"api",
+						"orders",
+						"execute"
+					],
+					"query": [
+						{
+							"key": "orderId",
+							"value": "{{orderId}}",
+							"description": "The order ID to subscribe to for real-time updates. Get this from a POST /api/orders/execute response."
+						}
+					]
+				},
+				"description": "**WebSocket Connection**\n\nConnect via WebSocket (ws://) protocol to receive real-time order status updates.\n\n**Connection URL:** `ws://localhost:3000/api/orders/execute?orderId=<orderId>`\n\n**Expected Messages:**\n- Initial: `{\"orderId\": \"...\", \"status\": \"pending\", \"timestamp\": \"...\", \"message\": \"Subscribed to order updates\"}`\n- Status updates: `{\"orderId\": \"...\", \"status\": \"routing|building|submitted|confirmed|failed\", \"timestamp\": \"...\", \"venue\": \"raydium|meteora\", \"txHash\": \"...\", \"executionPrice\": 123.45}`\n\n**Status Flow:**\n1. `pending` - Order queued\n2. `routing` - Finding best DEX\n3. `building` - Building transaction\n4. `submitted` - Transaction submitted\n5. `confirmed` - Transaction confirmed (success)\n6. `failed` - Transaction failed (with failureReason)\n\n**Note:** In Postman, create a new WebSocket request and use the URL: `ws://localhost:3000/api/orders/execute?orderId=<your-order-id>`"
+			},
+			"response": []
+		},
+		{
+			"name": "Subscribe to Order Updates - Missing OrderId (Error Case)",
+			"request": {
+				"method": "GET",
+				"header": [],
+				"url": {
+					"raw": "{{baseWsUrl}}/api/orders/execute",
+					"protocol": "ws",
+					"host": [
+						"{{baseWsUrl}}"
+					],
+					"path": [
+						"api",
+						"orders",
+						"execute"
+					]
+				},
+				"description": "**WebSocket Connection - Error Case**\n\nThis demonstrates what happens when connecting without the required `orderId` parameter.\n\n**Connection URL:** `ws://localhost:3000/api/orders/execute`\n\n**Expected Behavior:**\n- Connection will be rejected\n- Error message: `{\"error\": \"orderId is required\"}`\n- Connection closed with code 1008 and reason: \"orderId missing\"\n\n**Note:** This is an example of error handling. Always provide the orderId query parameter."
+			},
+			"response": []
+		}
+	],
+	"event": [
+		{
+			"listen": "prerequest",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// Ensure orderId is set before connecting",
+					"if (!pm.collectionVariables.get('orderId')) {",
+					"    console.warn('Warning: orderId variable is not set. Please execute an order first using the REST API collection.');",
+					"}"
+				]
+			}
+		},
+		{
+			"listen": "test",
+			"script": {
+				"type": "text/javascript",
+				"exec": [
+					"// WebSocket connections in Postman require manual verification",
+					"// Check the WebSocket messages panel for incoming messages"
+				]
+			}
+		}
+	],
+	"variable": [
+		{
+			"key": "baseWsUrl",
+			"value": "ws://localhost:3000",
+			"type": "string",
+			"description": "WebSocket base URL. Change this for different environments (e.g., ws://production.example.com)"
+		},
+		{
+			"key": "orderId",
+			"value": "",
+			"type": "string",
+			"description": "Order ID from a previous POST /api/orders/execute request. This is automatically set when using the REST API collection."
+		}
+	]
+}
+

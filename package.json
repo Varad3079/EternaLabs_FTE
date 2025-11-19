@@ -1,0 +1,44 @@
+{
+  "name": "eterna-lab",
+  "version": "1.0.0",
+  "description": "Order execution engine with DEX routing and WebSocket updates",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx watch src/index.ts",
+    "start": "node dist/index.js",
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run --coverage",
+    "test:watch": "vitest watch --runInBand"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/AS121004/Eterna-Lab.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/AS121004/Eterna-Lab/issues"
+  },
+  "homepage": "https://github.com/AS121004/Eterna-Lab#readme",
+  "dependencies": {
+    "@fastify/websocket": "^11.2.0",
+    "bullmq": "^3.15.8",
+    "dotenv": "^17.2.3",
+    "fastify": "^5.6.2",
+    "ioredis": "^5.8.2",
+    "pg": "^8.16.3",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "@types/pg": "^8.15.6",
+    "@types/ws": "^8.18.1",
+    "@vitest/coverage-v8": "^4.0.10",
+    "ioredis-mock": "^8.13.1",
+    "tsx": "^4.20.6",
+    "typescript": "^5.9.3",
+    "vitest": "^4.0.10"
+  }
+}

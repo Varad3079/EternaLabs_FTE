@@ -1,0 +1,78 @@
+{
+  "info": {
+    "name": "Eterna Order Execution API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "_postman_id": "b9fb4af3-0e45-4d6b-8b78-collection"
+  },
+  "item": [
+    {
+      "name": "Execute Market Order",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"customerId\": \"demo-user\",\n  \"baseSymbol\": \"SOL\",\n  \"quoteSymbol\": \"USDC\",\n  \"amount\": 1.25,\n  \"side\": \"buy\",\n  \"slippageBps\": 50\n}"
+        },
+        "url": {
+          "raw": "{{baseUrl}}/api/orders/execute",
+          "host": ["{{baseUrl}}"],
+          "path": ["api", "orders", "execute"]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Subscribe To Updates (WebSocket)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "exec": [
+              "// Use the generated orderId from the previous request",
+              "pm.test('WebSocket subscription active', function () {",
+              "    pm.expect(pm.response.text()).to.include('Subscribed');",
+              "});"
+            ],
+            "type": "text/javascript"
+          }
+        }
+      ],
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "{{baseWsUrl}}/api/orders/execute?orderId={{orderId}}",
+          "host": ["{{baseWsUrl}}"],
+          "path": ["api", "orders", "execute"],
+          "query": [
+            {
+              "key": "orderId",
+              "value": "{{orderId}}"
+            }
+          ]
+        }
+      },
+      "response": []
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000"
+    },
+    {
+      "key": "baseWsUrl",
+      "value": "ws://localhost:3000"
+    },
+    {
+      "key": "orderId",
+      "value": ""
+    }
+  ]
+}
+
